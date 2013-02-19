@@ -3,7 +3,7 @@
 Plugin Name: VK Post Author Display
 Plugin URI: http://demo.bizvektor.com/vkpostauthordisplay/
 Description: Show post author information at post bottom.
-Version: 0.1.1.2
+Version: 0.1.1.3
 Author: Vektor,Inc.
 Author URI: http://vektor-inc.co.jp
 License: GPL2
