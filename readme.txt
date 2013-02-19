@@ -1,0 +1,48 @@
+﻿=== VK Post Author Display ===
+Contributors: kurudrive
+Donate link: 
+Tags: post,author
+Requires at least: 3.3
+Tested up to: 3.5.1
+Stable tag: 
+License: GPLv2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+
+Display to Post Author Information Box on bottom of the contents.
+
+== Description ==
+
+Display to Post Author Information Box on bottom of the contents.
+
+== Installation ==
+
+1. Upload `plugin-name.php` to the `/wp-content/plugins/` directory
+1. Activate the plugin through the 'Plugins' menu in WordPress
+
+== Frequently asked questions ==
+
+
+
+== Screenshots ==
+
+1. Display to Post Author Information Box on bottom of the contents.
+
+== Changelog ==
+
+= 0.1.0 =
+
+* beta version first release.
+
+= 0.1.1 =
+
+* display only single.php
+
+= 0.1.1.1 =
+
+* test update
+
+== Upgrade notice ==
+
+Nothing.
+
+== Arbitrary section 1 ==
