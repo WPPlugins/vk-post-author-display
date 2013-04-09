@@ -41,7 +41,7 @@ Display to Post Author Information Box on bottom of the contents.
 
 * test up date
 
- 0.1.2.0 =
+= 0.1.2.1 =
 
 * Show Latest entries & twitter link
 
