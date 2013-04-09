@@ -1,6 +1,6 @@
 ﻿=== VK Post Author Display ===
 Contributors: kurudrive
-Donate link: 
+Donate link:
 Tags: post,author
 Requires at least: 3.3
 Tested up to: 3.5.1
@@ -40,6 +40,10 @@ Display to Post Author Information Box on bottom of the contents.
 = 0.1.1.5 =
 
 * test up date
+
+ 0.1.2.0 =
+
+* Show Latest entries & twitter link
 
 
 == Upgrade notice ==
