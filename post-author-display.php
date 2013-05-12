@@ -3,8 +3,8 @@
 Plugin Name: VK Post Author Display
 Plugin URI: http://wordpress.org/extend/plugins/vk-post-author-display/
 Description: Show post author information at post bottom.
-Version: 0.2.0.0
-Author: Vektor,Inc.
+Version: 0.3.0.0
+Author: kurudrive(Hidekazu Ishikawa) at Vektor,Inc.
 Author URI: http://vektor-inc.co.jp
 License: GPL2
 
@@ -61,7 +61,7 @@ function pad_add_author($content){
 			// author entries
 			global $post;
 			$autorID = $post->post_author;
-			$loop = new WP_Query( array( 'post_type' => 'post', 'posts_per_page'=> 5, 'author' => $autorID ) );
+			$loop = new WP_Query( array( 'post_type' => 'post', 'posts_per_page'=> 4, 'author' => $autorID ) );
 			$entryUnit .= '<div id="latestEntries">'."\n";
 			$entryUnit .= '<h5>'.$list_box_title.'</h5>'."\n";
 			$entryUnit .= '<ul class="entryList">'."\n";
@@ -72,12 +72,24 @@ function pad_add_author($content){
 					break ;
 				}
 				$category_link = get_category_link( $cat_id );
-				$categories = '<a href="'.$category_link.'" title="'.$cat->cat_name.'" class="padCate">'.$cat->cat_name.'</a>';
-				$entryUnit .= '<li><span class="padDate">'.get_the_date('Y.m.d').'</span>'.$categories.'<a href="'.get_permalink($post->ID).'" class="padTitle">'.get_the_title().'</a></li>'."\n";
-			endwhile;
+				$categories = '<a href="'.$category_link.'" title="'.$cat->cat_name.'" class="padCate cate-'.$cat->slug.'">'.$cat->cat_name.'</a>';
+				if ($thumbnail == 'hide'){
+					/* list only */
+					$entryUnit .= '<li class="textList"><span class="padDate">'.get_the_date('Y.m.d').'</span>'.$categories.'<a href="'.get_permalink($post->ID).'" class="padTitle">'.get_the_title().'</a></li>'."\n";
+				} else {
+					/* Show thumbnail box */
+					$entryUnit .= '<li class="thumbnailBox"><span class="postImage"><a href="'.get_permalink().'">';
+					if ( has_post_thumbnail()) {
+						$entryUnit .= get_the_post_thumbnail();
+					} else {
+						$entryUnit .= '<img src="'.plugins_url().'/vk-post-author-display/images/thumbnailDummy.png" alt="'.get_the_title().'" />';
+					}
+					$entryUnit .= '</a></span><span class="padDate">'.get_the_date('Y.m.d').'</span>'.$categories.'<a href="'.get_permalink($post->ID).'" class="padTitle">'.get_the_title().'</a></li>'."\n";
+				}
+				endwhile;
 			$entryUnit .= '</ul>'."\n";
 			$entryUnit .= '</div>'."\n";
-
+			wp_reset_query(); // important!!
 			//  get_author_posts_url()
 			/*-------------------------------------------*/
 			/*	Unit display
@@ -119,7 +131,7 @@ function pad_get_default_options() {
 		'author_archive_link' => 'hide',
 		'show_thumbnai' => 'hide',
 	);
-	return apply_filters( 'pad_default_theme_options', $display_author_options );
+	return apply_filters( 'pad_default_options', $display_author_options );
 }
 
 function pad_plugin_options_Custom_init() {
@@ -180,7 +192,7 @@ function suffix2console() {
 // 	wp_enqueue_style( 'pad_plugin_options', get_template_directory_uri() . '/inc/theme-options.css', false, '2012-11-17' );
 // }
 /*-------------------------------------------*/
-/*	編集画面
+/*	Setting Page
 /*-------------------------------------------*/
 function pad_add_customSettingPage() { ?>
 <div class="wrap" id="pad_plugin_options">
@@ -205,6 +217,7 @@ function pad_add_customSettingPage() { ?>
 <th>Post list box title</th>
 <td><?php echo get_pad_options('list_box_title'); ?> -> <input type="text" name="pad_plugin_options[list_box_title]" id="list_box_title" value="<?php echo esc_attr( $options_pad['list_box_title'] ); ?>" style="width:50%;" /></td>
 </tr>
+
 <!--
 <tr>
 <th>Display post author archive page link</th>
@@ -222,6 +235,7 @@ foreach( $author_archive_links as $author_archive_link_value => $author_archive_
 <?php } ?>
 </td>
 </tr>
+-->
 <tr>
 <th>Display post thumbnail image</th>
 <td>
@@ -235,7 +249,7 @@ foreach( $show_thumbnails as $show_thumbnail_value => $show_thumbnail_lavel) {
 <?php } ?>
 </td>
 </tr>
--->
+
 </table>
 <?php submit_button(); ?>
 </div><!-- [ /#sogoHeadBnr ] -->
