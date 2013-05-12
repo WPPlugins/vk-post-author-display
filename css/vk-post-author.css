@@ -56,7 +56,6 @@
 
 /* no thumbnail */
 
-
 /* show thumbnail */
 #padSection #latestEntries ul li.thumbnailBox { display:block; overflow:hidden;width:100%;margin:0%; float:none; }
 #padSection #latestEntries ul li.thumbnailBox .postImage { display:block; overflow:hidden;float:left;width:70px; }

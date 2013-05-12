@@ -3,8 +3,8 @@
 Plugin Name: VK Post Author Display
 Plugin URI: http://wordpress.org/extend/plugins/vk-post-author-display/
 Description: Show post author information at post bottom.
-Version: 0.3.0.1
-Author: Vektor,Inc.
+Version: 0.3.0.2
+Author: Kurudrive(Hidekazu Ishikawa) at Vektor,Inc.
 Author URI: http://vektor-inc.co.jp
 License: GPL2
 
