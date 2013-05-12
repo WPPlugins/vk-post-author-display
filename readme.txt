@@ -4,7 +4,7 @@ Donate link:
 Tags: post,author
 Requires at least: 3.3
 Tested up to: 3.5.1
-Stable tag: 0.3.0.0
+Stable tag: 0.3.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,10 @@ Display to Post Author Information Box on bottom of the contents.
 = 0.3.0.0 =
 
 * Show Thumbnail and select show-hide thumbnail
+
+= 0.3.0.1 =
+
+* test up date
 
 == Upgrade notice ==
 
