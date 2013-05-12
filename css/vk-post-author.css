@@ -26,7 +26,7 @@
 #padSection #latestEntries h5	{ margin-top:0;margin-bottom:10px;padding-bottom:2px;border-bottom:1px dotted #ccc;color:#333; }
 #padSection #latestEntries ul,
 #padSection #latestEntries ul li { list-style: none; }
-#padSection #latestEntries ul 	{ margin:0; }
+#padSection #latestEntries ul 	{ margin:0;padding:0; }
 #padSection #latestEntries ul li .padDate	{ margin-right:5px;color:#c00;}
 #padSection #latestEntries ul li a.padCate	{ margin-right:5px;font-size:10px; background-color: #e5e5e5; color:#333;padding:0px 5px; line-height:12px; text-decoration: none;}
 #padSection #latestEntries ul li a:hover.padCate { background-color: #333;color:#fff; }
