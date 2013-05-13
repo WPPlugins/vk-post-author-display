@@ -1,8 +1,7 @@
 @charset "utf-8";
 /*-------------------------------------------*/
-/*
+/* VK Post Author Display CSS 0.3.1.2
 /*-------------------------------------------*/
-
 #padSection	{ clear:both;margin-top:30px; display:block; overflow:hidden; padding:15px 20px; border:3px solid #e5e5e5; box-shadow:inset 1px 1px 0 rgba(255,255,255,0.8); }
 #padSection h4,
 #padSection h5,
@@ -14,7 +13,6 @@
 #padSection dl dt #pad_caption {padding-left:10px;font-size:12px;font-weight: lighter;}
 #padSection dl dt #pad_twitter {padding-left:10px;font-size:12px;font-weight: lighter;}
 #padSection::before	{ display:block; overflow:hidden; width:100%;}
-
 
 #padSection h4	{ margin-bottom:15px;padding-bottom:2px; border-bottom:1px dotted #333;}
 #padSection #avatar	{ float:left;}
@@ -30,11 +28,8 @@
 #padSection #latestEntries ul li .padDate	{ margin-right:5px;color:#c00;}
 #padSection #latestEntries ul li a.padCate	{ margin-right:5px;font-size:10px; background-color: #e5e5e5; color:#333;padding:0px 5px; line-height:12px; text-decoration: none;}
 #padSection #latestEntries ul li a:hover.padCate { background-color: #333;color:#fff; }
-#padSection #latestEntries ul li a.padTitle	{ }
-
 #padSection #latestEntries ul li.textList { margin-bottom:0;}
 #padSection #latestEntries ul li.textList a.padTitle { display:block; overflow:hidden;clear: both;}
-
 #padSection #latestEntries ul li.thumbnailBox { display:block; overflow:hidden;width:23.5%;margin-right:2%; float:left;font-size:83.3%; line-height: 140%; }
 #padSection #latestEntries ul li.thumbnailBox:last-child { margin-right:0;}
 #padSection #latestEntries ul li.thumbnailBox img { width:100%;height:auto;margin-bottom:4px;}
@@ -42,6 +37,9 @@
 #padSection #latestEntries ul li.thumbnailBox .padDate	{ display:block;float:left; }
 #padSection #latestEntries ul li.thumbnailBox a.padCate	{ display:block; overflow: hidden; text-align: center; padding: 1px;margin-right:0; }
 
+/*-------------------------------------------*/
+/* mobile
+/*-------------------------------------------*/
 @media (max-width: 600px) {
 #padSection	{ padding:10px; }
 #padSection #avatar img	{ width:60px;height:auto; }

@@ -3,7 +3,7 @@
 Plugin Name: VK Post Author Display
 Plugin URI: http://wordpress.org/extend/plugins/vk-post-author-display/
 Description: Show post author information at post bottom.
-Version: 0.3.1.1
+Version: 0.3.1.2
 Author: Kurudrive(Hidekazu Ishikawa) at Vektor,Inc.
 Author URI: http://vektor-inc.co.jp
 License: GPL2
@@ -110,7 +110,7 @@ add_action('wp_head', 'pad_set_css');
 function pad_set_css(){
 	$cssPath = apply_filters( "pad-stylesheet", plugins_url("css/vk-post-author.css", __FILE__) );
 	if ( get_post_type() == 'post'){
-		wp_enqueue_style( 'set_vk_post_autor_css', $cssPath , false, '2013-05-13');
+		wp_enqueue_style( 'set_vk_post_autor_css', $cssPath , false, '2013-05-13b');
 	}
 }
 /*-------------------------------------------*/
