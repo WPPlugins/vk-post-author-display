@@ -65,6 +65,10 @@ Display to Post Author Information Box on bottom of the contents.
 
 * Add filter at css file path
 
+= 0.3.1.1 =
+
+* Layout Bug fix
+
 == Upgrade notice ==
 
 Nothing.

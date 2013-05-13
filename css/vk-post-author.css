@@ -22,7 +22,7 @@
 #padSection #profileTxtSet	{ margin-left:100px; display:block; overflow:hidden; }
 #padSection #profileTxtSet dt	{ margin-bottom:5px; }
 
-#padSection #latestEntries	{ padding-top:15px; }
+#padSection #latestEntries	{ padding-top:15px;clear:both; }
 #padSection #latestEntries h5	{ margin-top:0;margin-bottom:10px;padding-bottom:2px;border-bottom:1px dotted #ccc;color:#333; }
 #padSection #latestEntries ul,
 #padSection #latestEntries ul li { list-style: none; }
