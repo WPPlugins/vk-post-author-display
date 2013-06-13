@@ -1,10 +1,10 @@
-﻿=== VK Post Author Display ===
+=== VK Post Author Display ===
 Contributors: kurudrive
 Donate link:
 Tags: post,author
 Requires at least: 3.3
 Tested up to: 3.5.1
-Stable tag: 0.3.1.4
+Stable tag: 0.3.1.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,6 +82,10 @@ Display to Post Author Information Box on bottom of the contents.
 = 0.3.1.4 =
 
 * Layout tuning & add screenshots
+
+= 0.3.1.5 =
+
+* Bug fix
 
 == Upgrade notice ==
 
