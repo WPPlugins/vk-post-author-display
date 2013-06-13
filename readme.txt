@@ -95,6 +95,10 @@ Display to Post Author Information Box on bottom of the contents.
 
 * Bug fix
 
+= 0.3.1.8 =
+
+* Bug fix
+
 == Upgrade notice ==
 
 Nothing.

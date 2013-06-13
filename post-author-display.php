@@ -3,7 +3,7 @@
 Plugin Name: VK Post Author Display
 Plugin URI: http://wordpress.org/extend/plugins/vk-post-author-display/
 Description: Show post author information at post bottom.
-Version: 0.3.1.7
+Version: 0.3.1.8
 Author: Kurudrive(Hidekazu Ishikawa) at Vektor,Inc.
 Author URI: http://vektor-inc.co.jp
 License: GPL2
@@ -37,10 +37,12 @@ function pad_add_author($content){
 			/*-------------------------------------------*/
 			$author_box_title = get_pad_options('author_box_title');
 			// author caption
+			$caption = "";
 			if (get_the_author_meta( 'pad_caption' )){
 				$caption = '<span id="pad_caption">'.get_the_author_meta( 'pad_caption' ).'</span>';
 			}
 			// twitter
+			$twitter = "";
 			if (get_the_author_meta( 'pad_twitter' )){
 				$twitter = '<span id="pad_twitter">Twitter:<a href="https://twitter.com/'.get_the_author_meta( 'pad_twitter' ).'" target
 				="_blank">@'.get_the_author_meta( 'pad_twitter' ).'</a></span>';
@@ -49,16 +51,9 @@ function pad_add_author($content){
 				'<h4>'.$author_box_title.'</h4>'.
 				'<div id="avatar">'.get_avatar( get_the_author_meta('email'), 80 ).'</div>'.
 				'<dl id="profileTxtSet">'.
-				'<dt>'.'<span id="authorName">'.get_the_author_meta( 'display_name' ).'</span>';
-			if(isset($caption)):
-				$profileUnit .= $caption;
-			endif;
-			if(isset($twitter)):
-				$profileUnit .= $twitter;
-			endif;
-			$profileUnit .= '</dt>'.
-							'<dd>'.nl2br(get_the_author_meta( 'description' )).'</dd>'.
-							'</dl>';
+				'<dt>'.'<span id="authorName">'.get_the_author_meta( 'display_name' ).'</span>'.$caption.$twitter.'</dt>'.
+				'<dd>'.nl2br(get_the_author_meta( 'description' )).'</dd>'.
+				'</dl>';
 			/*-------------------------------------------*/
 			/*	entryUnit (Latest entries)
 			/*-------------------------------------------*/
