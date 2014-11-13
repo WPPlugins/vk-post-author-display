@@ -3,9 +3,9 @@
 Plugin Name: VK Post Author Display
 Plugin URI: http://wordpress.org/extend/plugins/vk-post-author-display/
 Description: Show post author information at post bottom.
-Version: 0.3.1.8
+Version: 0.3.2.2
 Author: Kurudrive(Hidekazu Ishikawa) at Vektor,Inc.
-Author URI: http://vektor-inc.co.jp
+Author URI: http://global.bizvektor.com
 License: GPL2
 
 /*  Copyright 2013 Hidekazu Ishikawa ( email : kurudrive@gmail.com )
@@ -37,12 +37,10 @@ function pad_add_author($content){
 			/*-------------------------------------------*/
 			$author_box_title = get_pad_options('author_box_title');
 			// author caption
-			$caption = "";
 			if (get_the_author_meta( 'pad_caption' )){
 				$caption = '<span id="pad_caption">'.get_the_author_meta( 'pad_caption' ).'</span>';
 			}
 			// twitter
-			$twitter = "";
 			if (get_the_author_meta( 'pad_twitter' )){
 				$twitter = '<span id="pad_twitter">Twitter:<a href="https://twitter.com/'.get_the_author_meta( 'pad_twitter' ).'" target
 				="_blank">@'.get_the_author_meta( 'pad_twitter' ).'</a></span>';
@@ -51,9 +49,16 @@ function pad_add_author($content){
 				'<h4>'.$author_box_title.'</h4>'.
 				'<div id="avatar">'.get_avatar( get_the_author_meta('email'), 80 ).'</div>'.
 				'<dl id="profileTxtSet">'.
-				'<dt>'.'<span id="authorName">'.get_the_author_meta( 'display_name' ).'</span>'.$caption.$twitter.'</dt>'.
-				'<dd>'.nl2br(get_the_author_meta( 'description' )).'</dd>'.
-				'</dl>';
+				'<dt>'.'<span id="authorName">'.get_the_author_meta( 'display_name' ).'</span>';
+			if(isset($caption)):
+				$profileUnit .= $caption;
+			endif;
+			if(isset($twitter)):
+				$profileUnit .= $twitter;
+			endif;
+			$profileUnit .= '</dt>'.
+							'<dd>'.nl2br(get_the_author_meta( 'description' )).'</dd>'.
+							'</dl>';
 			/*-------------------------------------------*/
 			/*	entryUnit (Latest entries)
 			/*-------------------------------------------*/
@@ -82,9 +87,15 @@ function pad_add_author($content){
 					/* Show thumbnail box */
 					$entryUnit .= '<li class="thumbnailBox"><span class="postImage"><a href="'.get_permalink().'">';
 					if ( has_post_thumbnail()) {
-						$entryUnit .= get_the_post_thumbnail();
+						//allows display of pad_thumb only if selected in pad options
+						$sizes_available = get_intermediate_image_sizes();
+						$pad_thumb = get_the_post_thumbnail( get_the_ID(), 'pad_thumb' );
+						if ( in_array( 'pad_thumb', $sizes_available) && !empty($pad_thumb) )
+							$entryUnit .= $pad_thumb;
+						else
+							$entryUnit .=  get_the_post_thumbnail();
 					} else {
-						$entryUnit .= '<img src="'.plugins_url().'/vk-post-author-display/images/thumbnailDummy.png" alt="'.get_the_title().'" />';
+						$entryUnit .= '<img src="'.plugins_url().'/vk-post-author-display/images/thumbnailDummy.jpg" alt="'.get_the_title().'" />';
 					}
 					$entryUnit .= '</a></span><span class="padDate">'.get_the_date('Y.m.d').'</span>'.$categories.'<a href="'.get_permalink($post->ID).'" class="padTitle">'.get_the_title().'</a></li>'."\n";
 				}
@@ -133,6 +144,7 @@ function pad_get_default_options() {
 		'list_box_title' => 'Latest entries',
 		'author_archive_link' => 'hide',
 		'show_thumbnai' => 'hide',
+		'generate_thumbnail' => 'no'
 	);
 	return apply_filters( 'pad_default_options', $display_author_options );
 }
@@ -162,7 +174,7 @@ function pad_add_customSetting() {
 	$custom_page = add_options_page(
 		'Post author display setting',		// Name of page
 		'Post author display',		// Label in menu
-		'edit_plugins',				// Capability required　このメニューページを閲覧・使用するために最低限必要なユーザーレベルまたはユーザーの種類と権限。
+		'edit_theme_options',				// Capability required　このメニューページを閲覧・使用するために最低限必要なユーザーレベルまたはユーザーの種類と権限。
 		'pad_plugin_options',				// ユニークなこのサブメニューページの識別子
 		'pad_add_customSettingPage'			// メニューページのコンテンツを出力する関数
 	);
@@ -202,13 +214,17 @@ function pad_add_customSettingPage() { ?>
 <?php screen_icon(); ?>
 <h2>Post author display setting</h2>
 
+
+<div style="width:68%;display:inline-block;vertical-align:top;">
+
 <form method="post" action="options.php">
 <?php
 	settings_fields( 'pad_plugin_options' );
 	$options_pad = pad_get_plugin_options();
 	$default_options = pad_get_default_options();
+
 ?>
-<div id="" class="sectionBox">
+<div>
 <p>[ <a href="https://gravatar.com/" target="_blank">Set your image (Gravatar)</a> ]</p>
 <p>[ <a href="<?php echo get_admin_url(); ?>profile.php" target="_blank">Set your display name,twitter,caption,description</a> ]</p>
 <table class="form-table">
@@ -253,10 +269,39 @@ foreach( $show_thumbnails as $show_thumbnail_value => $show_thumbnail_lavel) {
 </td>
 </tr>
 
+<tr>
+	<th>Use custom size thumbnails for thumbnails display?</th>
+	<td>
+		<?php $generate_thumbnails = array( 
+										'yes' => 'yes',
+										'no' => 'no' );
+		foreach ( $generate_thumbnails as $generate_thumbnail_label => $generate_thumbnail_value ) { 
+			
+			$checked = '';
+			if ( ( !isset($options_pad['generate_thumbnail']) && $generate_thumbnail_value == 'no'  ) 
+				 || ( $options_pad['generate_thumbnail'] == $generate_thumbnail_value ) ) 
+					$checked = ' checked'; ?>
+			<label>
+				<input type="radio" name="pad_plugin_options[generate_thumbnail]" value="<?php echo $generate_thumbnail_value ?>"<?php echo $checked ?>/>
+				<?php echo $generate_thumbnail_label ?>
+			</label><?php	
+		} ?><br />
+		<?php _e('* If you already have many posts in your WordPress, you have to regenerate the thumbnail images using (for example) the "Regenerate Thumbnails" plugin.','vk-post-author-display');?>
+	</td>
+</tr>
+
 </table>
 <?php submit_button(); ?>
 </div><!-- [ /#sogoHeadBnr ] -->
 </form>
+</div>
+
+<div style="width:29%;display:block; overflow:hidden;float:right;">
+	<a href="http://global.bizvektor.com/" target="_blank" title="Free Wordpress theme for businesses">
+		<img src="<?php echo plugins_url('/vk-post-author-display/images/bizVektor-ad-banner-vert.jpg') ?>" alt="Download Biz Vektor free Wordpress theme for businesses" style="max-width:100%;" />
+	</a>
+</div>
+
 </div>
 <?php }
 
@@ -265,8 +310,9 @@ function pad_plugin_options_validate( $input ) {
 
 	$output['author_box_title'] = $input['author_box_title'];
 	$output['list_box_title'] = $input['list_box_title'];
-	$output['author_archive_link'] = $input['author_archive_link'];
+	//$output['author_archive_link'] = $input['author_archive_link'];
 	$output['show_thumbnai'] = $input['show_thumbnai'];
+	$output['generate_thumbnail'] = $input['generate_thumbnail'];
 
 	return apply_filters( 'pad_plugin_options_validate', $output, $input, $defaults );
 }
@@ -279,4 +325,36 @@ function get_pad_options($optionLabel) {
 	if ($options_pad[$optionLabel]){
 		return $options_pad[$optionLabel];
 	}
+}
+
+
+/*-------------------------------------------*/
+/*	vk post author display custom size thumbnail
+/*-------------------------------------------*/
+function pad_plugin_special_thumbnail() {
+
+	$options 		 = pad_get_plugin_options();
+	$default_options = pad_get_default_options();
+	
+	if( $options['generate_thumbnail'] != $default_options['generate_thumbnail'] ) {
+		
+		if ( function_exists( 'add_theme_support' ) ) { 	
+			add_theme_support( 'post-thumbnails' );
+			//custom thumbnail for pad plugin
+			add_image_size( 'pad_thumb', 240, 135, array('center', 'center') ); 
+		}
+	}
+	else {
+		apply_filters('intermediate_image_sizes', 'pad_plugin_disable_thumbnail');
+	}
+}
+
+pad_plugin_special_thumbnail();
+
+
+/*-------------------------------------------*/
+/*	vk post author disable custom size thumbnail
+/*-------------------------------------------*/
+function pad_plugin_disable_thumbnail( $sizes ) {
+	unset( $sizes['pad_thumb'] );
 }
