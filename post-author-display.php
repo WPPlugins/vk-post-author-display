@@ -3,7 +3,7 @@
 Plugin Name: VK Post Author Display
 Plugin URI: http://wordpress.org/extend/plugins/vk-post-author-display/
 Description: Show post author information at post bottom.
-Version: 1.4.0
+Version: 1.4.1
 Author: Vektor,Inc.
 Author URI: http://ex-unit.vektor-inc.co.jp/
 Text Domain : post-author-display
@@ -120,6 +120,7 @@ function pad_add_author($content){
 /*-------------------------------------------*/
 add_action('wp_enqueue_scripts', 'pad_set_css');
 function pad_set_css(){
+	$post_types = pad_display_post_types();
 	$cssPath = apply_filters( "pad-stylesheet", plugins_url("css/vk-post-author.css", __FILE__) );
 	if ( is_singular( $post_types ) ){
 		wp_enqueue_style( 'set_vk_post_autor_css', $cssPath , false, VK_PAD_VERSION);
