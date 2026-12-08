@@ -1,159 +1,214 @@
-<?php
+<?php // phpcs:ignore
+/**
+ * Class Vk_Post_Author_Box
+ *
+ * @package vektor-inc/vk-poat-author-display
+ */
+
 if ( ! class_exists( 'Vk_Post_Author_Box' ) ) {
 
-    class Vk_Post_Author_Box {
+	/**
+	 * Class Vk_Post_Author_Box
+	 */
+	class Vk_Post_Author_Box {
 
-		public static function pad_get_author_profile(  ){
+		// コンストラクタ
+		public function __construct() {
+			add_shortcode( 'pad', array( __CLASS__, 'pad_short_code_author_box' ) );
+			add_shortcode( 'pad_social_icons', array( __CLASS__, 'pad_short_code_social_icons' ) );
+		}
+
+		/**
+		 * Short code author box
+		 */
+		public static function pad_short_code_author_box() {
+			if ( class_exists( 'Vk_Post_Author_Box' ) && is_singular() ) {
+				return Vk_Post_Author_Box::pad_get_author_box();
+			}
+		}
+
+		/**
+		 * Short code social icons
+		 */
+		public static function pad_short_code_social_icons() {
+			global $post;
+			$user_id = $post->post_author;
+			$user = get_userdata( $user_id );
+			return Vk_Post_Author_Box::get_social_icons( $user );
+		}
+
+		/**
+		 * Get author profile html
+		 *
+		 * @return string $profile_unit
+		 */
+		public static function pad_get_author_profile() {
 			global $post;
 			$user_id   = $post->post_author;
 			$user      = get_userdata( $user_id );
 			$options   = pad_get_plugin_options();
-			$user_name = esc_html ( get_the_author_meta( 'display_name' ) );
+			$user_name = esc_html( get_the_author_meta( 'display_name' ) );
 
-			// author caption
-			if ( get_the_author_meta( 'pad_caption' ) ){
-				$caption = '<span id="pad_caption" class="pad_caption">'.get_the_author_meta( 'pad_caption' ).'</span>';
+			// author caption.
+			if ( get_the_author_meta( 'pad_caption' ) ) {
+				$caption = '<span id="pad_caption" class="pad_caption">' . get_the_author_meta( 'pad_caption' ) . '</span>';
 			}
 
-			$author_picture_style = ( !isset( $options['author_picture_style'] ) || !$options['author_picture_style']) ? 'square' : $options['author_picture_style'];
+			$author_picture_style = ( ! isset( $options['author_picture_style'] ) || ! $options['author_picture_style'] ) ? 'square' : $options['author_picture_style'];
 
-			$profileUnit = '<div id="avatar" class="avatar '.esc_attr( $author_picture_style ).'">';
-			$profile_image_id = get_the_author_meta('user_profile_image');
-			if ( $profile_image_id ){
-				$profile_image_src = wp_get_attachment_image_src( $profile_image_id,'thumbnail');
-				$profileUnit .= '<img src="'.$profile_image_src[0].'" alt="'.$user_name.'" />';
+			$profile_unit     = '<div id="avatar" class="avatar ' . esc_attr( $author_picture_style ) . '">';
+			$profile_image_id = get_the_author_meta( 'user_profile_image' );
+			if ( $profile_image_id ) {
+				$profile_image_src = wp_get_attachment_image_src( $profile_image_id, 'thumbnail' );
+			}
+			if ( isset( $profile_image_src ) && is_array( $profile_image_src ) ) {
+				$profile_unit .= '<img src="' . $profile_image_src[0] . '" alt="' . $user_name . '" />';
 			} else {
-				$profileUnit .= get_avatar( get_the_author_meta('email'), 100 );
+				$profile_unit .= get_avatar( get_the_author_meta( 'email' ), 100 );
 			}
-			$profileUnit .= '</div><!-- [ /#avatar ] -->';
+			$profile_unit .= '</div><!-- [ /#avatar ] -->';
 
-			$profileUnit .= '<dl id="profileTxtSet" class="profileTxtSet">'."\n";
-			$profileUnit .= '<dt>'."\n";
-			$profileUnit .= '<span id="authorName" class="authorName">'.$user_name.'</span>';
+			$profile_unit .= '<dl id="profileTxtSet" class="profileTxtSet">' . "\n";
+			$profile_unit .= '<dt>' . "\n";
+			$profile_unit .= '<span id="authorName" class="authorName">' . $user_name . '</span>';
 
-			if(isset($caption)):
-				$profileUnit .= $caption;
+			if ( isset( $caption ) ) :
+				$profile_unit .= $caption;
 			endif;
 
-			$profileUnit .= '</dt><dd>'."\n";
-			$profileUnit .= get_the_author_meta( 'description' )."\n";
+			$profile_unit .= '</dt><dd>' . "\n";
+			$profile_unit .= wp_kses_post( nl2br( get_the_author_meta( 'description' ) ) ) . "\n";
 
+			$profile_unit .= self::get_social_icons( $user );
+			$profile_unit .= '</dd></dl>';
+			return $profile_unit;
+		}
+
+		public static function get_social_icons( $user = null ){
 			$sns_array = pad_sns_array();
 			$sns_icons = '';
 
-			// url
-			$url = isset( $user->data->user_url ) ? $user->data->user_url : '';
-			if ( $url ){
-				$sns_icons = '<li class="pad_url"><a href="'.esc_url( $url ).'" target
-				="_blank" class="web"><i class="fa fa-globe web" aria-hidden="true"></i></a></li>';
-			}
-
 			foreach ( $sns_array as $key => $value ) {
-				$field = 'pad_'.$key;
+				$field   = 'pad_' . $key;
 				$sns_url = get_the_author_meta( $field );
 
-				// 旧バージョンの人はアカウントだけで保存されているので、その前のURLを追加
-				if ( $key == 'twitter' && $sns_url ){
+				// 旧バージョンの人はアカウントだけで保存されているので、その前のURLを追加.
+				if ( 'twitter' === $key && $sns_url ) {
 					$subject = $sns_url;
 					$pattern = '/https:\/\/twitter.com\//';
 					preg_match( $pattern, $subject, $matches, PREG_OFFSET_CAPTURE );
-					if ( !$matches )
-						$sns_url = 'https://twitter.com/'.$sns_url;
+					$pattern_x = '/https:\/\/x.com\//';
+					preg_match( $pattern_x, $subject, $matches_x, PREG_OFFSET_CAPTURE );
+					if ( ! $matches && ! $matches_x ) {
+						$sns_url = 'https://x.com/' . $sns_url;
+					}
 				} // if ( $key == 'twitter' ){
 
-				if ( $sns_url ){
-					$sns_icons .= '<li class="pad_'.$key.'"><a href="'.esc_url( $sns_url ).'" target
-					="_blank" class="'.$key.'"><i class="fa '.$value['icon'].'" aria-hidden="true"></i></a></li>';
+				if ( $sns_url ) {
+					// アイコンのみのリンクに aria-label でアクセシブルネームを付与し、装飾アイコンは aria-hidden で読み上げを抑制（WCAG 2.4.4 対応）。target="_blank" にはタブナビング対策として rel="noopener noreferrer" を付与.
+					$sns_icons .= '<li class="pad_' . $key . '"><a href="' . esc_url( $sns_url ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( $value['name'] ) . '" class="' . $key . '"><i class="' . esc_attr( $value['icon_class'] ) . '" aria-hidden="true"></i></a></li>';
 				}
 			}
 
-			if ( $sns_icons ){
-				$profileUnit .= '<ul class="sns_icons">';
-				$profileUnit .= $sns_icons;
-				$profileUnit .= '</ul>';
+			$sns_icons_set = '';
+			if ( $sns_icons ) {
+				$sns_icons_set .= '<ul class="sns_icons">';
+				$sns_icons_set .= $sns_icons;
+				$sns_icons_set .= '</ul>';
 			}
-			$profileUnit .= '</dd></dl>';
-			return $profileUnit;
+			return wp_kses_post( $sns_icons_set );
 		}
 
-		public static function pad_get_author_entries(  ){
-			$options         = pad_get_plugin_options();
-			$list_box_title  = ( isset( $options['list_box_title'] ) ) ? $options['list_box_title']:'';
-			$thumbnail       = ( isset( $options['show_thumbnail'] ) ) ? $options['show_thumbnail']:'';
-			$author_link     = ( isset( $options['author_archive_link'] ) ) ? $options['author_archive_link']:'';
-			$author_link_txt = ( isset( $options['author_archive_link_txt'] ) ) ? $options['author_archive_link_txt']:'';
+		/**
+		 * Get author entries html
+		 */
+		public static function pad_get_author_entries() {
+			$options = pad_get_plugin_options();
 
-			// author entries
+			// Author entries.
 			global $post;
-			$autorID = $post->post_author;
-			$loop = new WP_Query( array( 'post_type' => 'post', 'posts_per_page'=> 4, 'author' => $autorID ) );
-			$entryUnit = '<div id="latestEntries">'."\n";
-			$entryUnit .= '<h5>'.$list_box_title.'</h5>'."\n";
-			if ($author_link == 'display'){
-					$entryUnit .= '<p class="authorLink"><a href="'. esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ) .'" rel="author"><i class="fa fa-chevron-circle-right" aria-hidden="true"></i> '.$author_link_txt.'</a></p>'."\n";
-				}
-			$entryUnit .= '<ul class="entryList">'."\n";
-			while ( $loop->have_posts() ) : $loop->the_post();
+			$args       = array(
+				'post_type'      => $post->post_type,
+				'posts_per_page' => 4,
+				'author'         => $post->post_author,
+			);
+			$args       = apply_filters( 'pad_get_author_entries_args', $args );
+			$loop       = new WP_Query( $args );
+			$entry_unit = '<div id="latestEntries">' . "\n";
+
+			$entry_unit .= '<' . esc_html( $options['list_box_title_tag'] ) . ' class="latestEntriesTitle">' . wp_kses_post( $options['list_box_title'] ) . '</' . esc_html( $options['list_box_title_tag'] ) . '>' . "\n";
+			if ( 'display' === $options['author_archive_link'] ) {
+					$entry_unit .= '<p class="authorLink"><a href="' . esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ) . '" rel="author"><i class="fa fa-chevron-circle-right" aria-hidden="true"></i> ' . wp_kses_post( $options['author_archive_link_txt'] ) . '</a></p>' . "\n";
+			}
+			$entry_unit .= '<ul class="entryList">' . "\n";
+			while ( $loop->have_posts() ) :
+				$loop->the_post();
 				$term = '';
 
 				$taxonomies = get_the_taxonomies();
-				if ($taxonomies):
-					// get $taxonomy name
-					$taxonomy = key( $taxonomies );
-					$terms  = get_the_terms( get_the_ID(),$taxonomy );
-					$term_name	= esc_html($terms[0]->name);
+				if ( $taxonomies ) :
+					// get $taxonomy name.
+					$taxonomy   = key( $taxonomies );
+					$terms      = get_the_terms( get_the_ID(), $taxonomy );
+					$term_name  = esc_html( $terms[0]->name );
 					$term_color = Vk_term_color::get_term_color( $terms[0]->term_id );
-					$term_color = ( $term_color ) ? ' style="background-color:'.$term_color.'"': '';
-					$term_link = esc_url( get_term_link( $terms[0]->term_id, $taxonomy ) );
-					$term = '<a class="padCate"'.$term_color.' href="'.$term_link.'">'.$term_name.'</a>';
+					$term_color = ( $term_color ) ? ' style="background-color:' . esc_attr( $term_color ) . '"' : '';
+					$term_link  = esc_url( get_term_link( $terms[0]->term_id, $taxonomy ) );
+					$term       = '<a class="padCate"' . $term_color . ' href="' . $term_link . '">' . $term_name . '</a>';
 				endif;
 
-				if ($thumbnail == 'hide'){
+				if ( $options['show_thumbnail'] == 'hide' ) {
 					/* list only */
-					$entryUnit .= '<li class="textList"><span class="padDate">'.get_the_date('Y.m.d').'</span>'.$term.'<a href="'.get_permalink($post->ID).'" class="padTitle">'.get_the_title().'</a></li>'."\n";
+					$entry_unit .= '<li class="textList"><span class="padDate">' . get_the_date() . '</span>' . $term . '<a href="' . get_permalink( $post->ID ) . '" class="padTitle">' . get_the_title() . '</a></li>' . "\n";
 				} else {
 					/* Show thumbnail box */
-					$entryUnit .= '<li class="thumbnailBox"><span class="postImage"><a href="'.get_permalink().'">';
-					if ( has_post_thumbnail()) {
-						//allows display of pad_thumb only if selected in pad options
+					$entry_unit .= '<li class="thumbnailBox"><span class="inner-box"><span class="postImage"><a href="' . get_permalink() . '">';
+					if ( has_post_thumbnail() ) {
+						// allows display of pad_thumb only if selected in pad options.
 						$sizes_available = get_intermediate_image_sizes();
 
-						if ( in_array( 'pad_thumb', $sizes_available) ) {
-							$pad_thumb = get_the_post_thumbnail( get_the_ID(), 'pad_thumb' );
-						} elseif ( in_array( 'post-thumbnail', $sizes_available) ) {
+						if ( in_array( 'post-thumbnail', $sizes_available ) ) {
 							$pad_thumb = get_the_post_thumbnail( get_the_ID(), 'post-thumbnail' );
 						} else {
 							$pad_thumb = get_the_post_thumbnail( get_the_ID(), 'thumbnail' );
 						}
 
-						$entryUnit .= $pad_thumb;
+						$entry_unit .= $pad_thumb;
 
 					} else {
-						$entryUnit .= '<img src="'.plugins_url().'/vk-post-author-display/images/thumbnailDummy.jpg" alt="'.get_the_title().'" />';
+						$entry_unit .= '<img src="' . plugin_dir_url( __FILE__ ) . 'assets/images/thumbnailDummy.jpg" alt="' . get_the_title() . '" />';
 					}
-					$entryUnit .= $term.'</a></span><span class="padDate">'.get_the_date('Y.m.d').'</span><a href="'.get_permalink($post->ID).'" class="padTitle">'.get_the_title().'</a></li>'."\n";
+					$entry_unit .= $term . '</a></span></span><span class="padDate">' . get_the_date() . '</span><a href="' . get_permalink( $post->ID ) . '" class="padTitle">' . get_the_title() . '</a></li>' . "\n";
 				}
 				endwhile;
-			$entryUnit .= '</ul>'."\n";
-			$entryUnit .= '</div>'."\n";
+			$entry_unit .= '</ul>' . "\n";
+			$entry_unit .= '</div>' . "\n";
 			/* トップページが固定ページで is_page() でも pad を使おうとすると wp_reset_query() があるとthe_post_thumbnailが誤動作する */
 			wp_reset_query(); // important!!
-			return $entryUnit;
+			return $entry_unit;
 		}
 
-		public static function pad_get_author_box( $layout = 'normal' ){
-			$author_unit = '<div class="padSection" id="padSection">';
+		/**
+		 * Get author box html
+		 *
+		 * @param string $layout : posts layout.
+		 */
+		public static function pad_get_author_box( $layout = 'normal' ) {
+			$options     = pad_get_plugin_options();
+			$author_unit = '<section class="padSection" id="padSection">';
 
-			if ( $layout != 'author_archive' )
-				$author_unit .= '<h4>'.esc_html( get_pad_options('author_box_title') ).'</h4>';
+			if ( 'author_archive' !== $layout ) {
+				$author_unit .= '<' . esc_html( $options['author_box_title_tag'] ) . ' class="padSectionTitle">' . esc_html( $options['author_box_title'] ) . '</' . esc_html( $options['author_box_title_tag'] ) . '>';
+			}
 
-			$author_unit .= Vk_Post_Author_Box::pad_get_author_profile();
+			$author_unit .= self::pad_get_author_profile();
 
-			if ( $layout != 'author_archive' )
-				$author_unit .= Vk_Post_Author_Box::pad_get_author_entries();
+			if ( 'author_archive' !== $layout ) {
+				$author_unit .= self::pad_get_author_entries();
+			}
 
-			$author_unit .= '</div>';
+			$author_unit .= '</section>';
 			return $author_unit;
 		}
-    }
+	}
 }

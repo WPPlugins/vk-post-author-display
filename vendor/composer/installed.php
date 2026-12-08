@@ -1,0 +1,41 @@
+<?php return array(
+    'root' => array(
+        'name' => '__root__',
+        'pretty_version' => '1.28.4',
+        'version' => '1.28.4.0',
+        'reference' => '162b37ff77991511bd991ddba2c396fe75dcde7e',
+        'type' => 'library',
+        'install_path' => __DIR__ . '/../../',
+        'aliases' => array(),
+        'dev' => false,
+    ),
+    'versions' => array(
+        '__root__' => array(
+            'pretty_version' => '1.28.4',
+            'version' => '1.28.4.0',
+            'reference' => '162b37ff77991511bd991ddba2c396fe75dcde7e',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../../',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'vektor-inc/font-awesome-versions' => array(
+            'pretty_version' => '0.7.6',
+            'version' => '0.7.6.0',
+            'reference' => '3c48955fe9d1d76756e729224341164d085a7e09',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../vektor-inc/font-awesome-versions',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'vektor-inc/vk-admin' => array(
+            'pretty_version' => '0.8.3',
+            'version' => '0.8.3.0',
+            'reference' => '1f3016569fec08456ff261921794a7c521ccf766',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../vektor-inc/vk-admin',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+    ),
+);
